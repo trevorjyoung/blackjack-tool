@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blackjack Table Tool</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="table-shell">
+    <section class="hero-panel">
+      <div class="rules-bar">
+        <div class="rule-picker">
+          <label for="app-mode" class="seat-label">Mode</label>
+          <select id="app-mode">
+            <option value="standard">Standard</option>
+            <option value="deviations">Deviations</option>
+          </select>
+        </div>
+        <div class="rule-picker">
+          <label for="rules-select" class="seat-label">Ruleset</label>
+          <select id="rules-select">
+            <option value="double-2-s17-das">Double Deck H17 DAS</option>
+            <option value="shoe-6-s17">6 Deck S17 DAS</option>
+          </select>
+        </div>
+        <div class="rule-picker">
+          <label for="penetration-mode" class="seat-label">Penetration</label>
+          <div class="penetration-controls">
+            <select id="penetration-mode">
+              <option value="percent">% Penetrated</option>
+              <option value="cards">Cards Remaining</option>
+            </select>
+            <div class="penetration-input-wrap">
+              <input id="penetration-value" type="number" min="1" step="1" value="70" aria-label="Penetration value">
+              <span id="penetration-suffix" class="penetration-suffix">%</span>
+            </div>
+          </div>
+        </div>
+        <div class="rule-picker">
+          <label for="deal-bias" class="seat-label">Count Flow</label>
+          <select id="deal-bias">
+            <option value="standard">Standard</option>
+            <option value="positive">Positive Count</option>
+            <option value="negative">Negative Count</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="status-grid">
+        <article class="stat-card">
+          <span class="stat-label">Bankroll</span>
+          <strong id="bankroll">$1000</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Current Bet</span>
+          <strong id="current-bet">$10</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Decks Remaining</span>
+          <strong id="decks-remaining">6.0</strong>
+        </article>
+        <article id="running-count-card" class="stat-card accent">
+          <span class="stat-label">Running Count</span>
+          <strong id="running-count">0</strong>
+        </article>
+        <article id="true-count-card" class="stat-card accent">
+          <span class="stat-label">True Count</span>
+          <strong id="true-count">0.0</strong>
+        </article>
+      </div>
+      <p id="rules-summary" class="rules-summary">
+        6 decks, dealer stands on soft 17, double after split, no surrender.
+      </p>
+    </section>
+
+    <section class="table-panel">
+      <div class="felt">
+        <div id="overlay-modal" class="overlay-modal hidden" aria-live="polite">
+          <div class="overlay-card">
+            <p id="overlay-title" class="insight-label">Confirm</p>
+            <h2 id="overlay-message">Are you sure?</h2>
+            <div class="overlay-actions">
+              <button id="overlay-confirm-button" class="primary" type="button">Yes (Y)</button>
+              <button id="overlay-cancel-button" class="secondary-strong" type="button">No (N)</button>
+            </div>
+          </div>
+        </div>
+        <div class="score-row">
+          <div>
+            <p class="seat-label">Dealer</p>
+            <p class="seat-total" id="dealer-total">Total: ?</p>
+          </div>
+          <div class="round-pill" id="round-status">Place your bet and deal a hand.</div>
+        </div>
+
+        <div class="cards" id="dealer-cards" aria-label="Dealer cards"></div>
+
+        <div class="divider"></div>
+
+        <div class="score-row">
+          <div>
+            <p class="seat-label">Player</p>
+            <p class="seat-total" id="player-status">Hand 1 of 1</p>
+          </div>
+          <div class="chip-stack">
+            <label for="bet-input">Bet</label>
+            <div class="bet-stepper">
+              <button id="bet-up-button" type="button" class="bet-adjust" aria-label="Increase bet">+</button>
+              <input id="bet-input" type="text" inputmode="numeric" value="10" aria-label="Bet amount">
+              <button id="bet-down-button" type="button" class="bet-adjust" aria-label="Decrease bet">-</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="player-hands" class="player-hands" aria-label="Player hands"></div>
+
+        <div class="controls">
+          <button id="deal-button" class="primary">Deal (L)</button>
+          <button id="insurance-button">Insurance (I)</button>
+          <button id="hit-button">Hit (H)</button>
+          <button id="stand-button">Stand (S)</button>
+          <button id="double-button">Double (D)</button>
+          <button id="split-button">Split (P)</button>
+          <button id="new-shoe-button">New Shoe (N)</button>
+        </div>
+      </div>
+
+      <aside class="insights-panel">
+        <article class="insight-card">
+          <p id="summary-label" class="insight-label"></p>
+          <h2 id="summary-action"></h2>
+          <p id="summary-reason" class="muted">
+          </p>
+          <p id="summary-meta" class="strategy-meta"></p>
+        </article>
+
+        <article id="basic-card" class="insight-card">
+          <p class="insight-label">Basic Strategy Move</p>
+          <h2 id="basic-action"></h2>
+          <p id="basic-reason" class="muted"></p>
+          <p id="basic-meta" class="strategy-meta"></p>
+        </article>
+
+        <article id="deviation-card" class="insight-card">
+          <p class="insight-label">Deviation Move</p>
+          <h2 id="deviation-action"></h2>
+          <p id="deviation-reason" class="muted"></p>
+          <p id="deviation-meta" class="strategy-meta"></p>
+        </article>
+
+        <article class="insight-card mini-grid">
+          <div>
+            <p class="insight-label">Hands Played</p>
+            <strong id="hands-played">0</strong>
+          </div>
+          <div>
+            <p class="insight-label">Wins</p>
+            <strong id="wins">0</strong>
+          </div>
+          <div>
+            <p class="insight-label">Losses</p>
+            <strong id="losses">0</strong>
+          </div>
+        </article>
+      </aside>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
